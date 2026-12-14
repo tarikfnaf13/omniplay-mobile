@@ -1,0 +1,28 @@
+{
+  "name": "omniplay-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "android": "npm run build && npx cap sync android",
+    "test": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@emulatorjs/core-fceumm": "^4.2.3",
+    "@emulatorjs/core-gambatte": "^4.2.3",
+    "@emulatorjs/core-genesis_plus_gx": "^4.2.3",
+    "@emulatorjs/core-mednafen_pce": "^4.2.3",
+    "@emulatorjs/core-mednafen_psx_hw": "^4.2.3",
+    "@emulatorjs/core-mgba": "^4.2.3",
+    "@emulatorjs/core-snes9x": "^4.2.3",
+    "@emulatorjs/emulatorjs": "^4.2.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}
