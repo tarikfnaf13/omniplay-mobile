@@ -1,4 +1,4 @@
-# OmniPlay Mobil (Android) — v0.1.2
+# OmniPlay Mobil (Android) — v0.2.0
 
 [OmniPlay](https://github.com/tarikfnaf13/omniplay) masaüstü emülatörünün Android sürümü. Oyun içermez; kullanıcı kendi
 oyun dosyalarını ekler. Her şey cihazda kalır, uygulama internete veri göndermez.
@@ -44,6 +44,8 @@ PS2 yalnızca masaüstünde (telefonda bu yolla çalışmaz).
 npm install
 npm run build        # www/ üret
 npm test             # headless Chrome uçtan uca test (kendi yaptığımız küçük NES test programıyla)
+npm run test:all     # birim testleri (269) + uçtan uca + her çekirdeğin açılışı
+node tests/showcase.mjs  # tanıtım ekran görüntüleri (uydurma oyun adlarıyla)
 node tests/systems.mjs   # her çekirdeği kendi test programıyla açar (NES…PCE, PS1 cue+bin), konsol hatalarını listeler
 npx cap sync android
 cd android && gradlew.bat assembleDebug
@@ -55,8 +57,11 @@ Sürüm APK'sı: `gradlew.bat assembleRelease` → `android/app/build/outputs/ap
 Simgeler: `python tools/make_icons.py` (logo değişince yeniden çalıştır).
 
 ## Tasarım
-Renkler `src/style.css` başındaki değişkenlerde, logo `src/logo.svg` (şimdilik geçici). Tasarımcının logosu ve
-tasarımı gelince bu iki yer + Android simgesi (`android/app/src/main/res/mipmap-*`) güncellenecek.
+Logo ve dalgalı lacivert duvar kağıdı tasarımcımızdan (`src/logo.png`, `src/wallpaper.png`); renkler `src/style.css`
+başındaki değişkenlerde. Oyunlar kapak kartı olarak, son oynanan oyun "Kaldığın yerden devam et" kartında görünür.
+Android simgesi ve açılış ekranı `python tools/make_icons.py` ile logodan üretilir.
+
+**0.2.0:** yeni logo ve tasarım, kapak kartları, devam et kartı, konsol filtrelerinde renkli noktalar, 269 birim testi.
 
 ## Bilinen sınırlar
 - İlk sürüm: geniş bir telefon yelpazesinde henüz denenmedi — sorunları Issues'a yazabilirsin.
