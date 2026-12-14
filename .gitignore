@@ -8,3 +8,6 @@ android/.gradle/
 android/local.properties
 android/app/src/main/assets/public/
 android/keystore.properties
+
+# leftovers of the dropped iOS port
+ios/
