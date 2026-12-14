@@ -166,6 +166,9 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 2, mobile: true });
   await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   await send("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" });
+  if (process.env.PROFILE) { // e.g. PROFILE=zayif: boot every core with that device profile's options
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("omniplay-profile", JSON.stringify({ choice: "${process.env.PROFILE}", info: { cores: 4, memoryGb: 2, benchMs: 80, webgl2: true } }))` });
+  }
   await send("Page.navigate", { url });
   await waitFor(`document.querySelector(".empty")`, 15000);
   log = [];
@@ -204,7 +207,8 @@ try {
     const err = await js(`return document.getElementById("error").hidden ? "" : document.getElementById("error").innerText`);
     rows.push({ want, system, started, running: f2 > f1, frames: `${f1}→${f2}`, err, log: [...new Set(log)] });
     const ok = system === want && started && f2 > f1;
-    console.log(`${ok ? "✔" : "✖"} ${want.padEnd(4)} system=${system} started=${started} frames ${f1}→${f2}${err ? " ERROR: " + err : ""}`);
+    const opts = await js(`const o = window.EJS_defaultOptions || {}; return Object.entries(o).filter(([k]) => /frameskip|neon|webgl2/.test(k)).map(([k, v]) => k.replace(/^[a-z_]+?_(frameskip|neon)/, "$1") + "=" + v).join(" ")`);
+    console.log(`${ok ? "✔" : "✖"} ${want.padEnd(4)} system=${system} started=${started} frames ${f1}→${f2}  [${opts}]${err ? " ERROR: " + err : ""}`);
     for (const l of new Set(log)) console.log(`      ${l}`);
   }
 } catch (e) {

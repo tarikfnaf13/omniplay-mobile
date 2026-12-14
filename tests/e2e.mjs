@@ -165,6 +165,15 @@ try {
   await waitFor(`location.pathname.endsWith("index.html") && document.querySelectorAll(".game").length===1`);
   check("play time recorded and game listed as recent", await js(`return document.getElementById("n-recent").textContent==="(1)" && !document.querySelector(".game .sub").textContent.includes("hiç oynanmadı")`));
   await shot("5-geri-donus.png");
+
+  // Device profile: settings show it; pinning "Zayıf" switches the light interface on.
+  await js(`document.getElementById("settings-btn").click()`);
+  await waitFor(`document.getElementById("s-prof")`);
+  check("settings show the performance profile", await js(`return document.getElementById("s-prof").options.length === 4`));
+  await js(`const s = document.getElementById("s-prof"); s.value = "zayif"; s.dispatchEvent(new Event("change"))`);
+  check("weak profile turns on the light interface", await js(`return document.documentElement.classList.contains("lite")`));
+  await shot("6-ayarlar-profil.png");
+  await js(`const s = document.getElementById("s-prof"); s.value = "otomatik"; s.dispatchEvent(new Event("change"))`);
 } catch (e) {
   check(`crashed: ${e.message}`, false);
 } finally {

@@ -6,6 +6,7 @@ import { crc32 } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { SYSTEMS, EXTENSIONS, ARCHIVES, ACCEPT, CORES, extOf, cleanTitle, binSystem, initials } from "../src/systems.js";
 import { storeZip, cueTracks } from "../src/zip.js";
+import { PROFILES, deviceTier, emulatorOptions, benchMs, loadProfile, saveProfile, summary } from "../src/device.js";
 
 let passed = 0, failed = 0;
 const check = (cond, name) => { if (cond) passed++; else { failed++; console.log("  FAIL " + name); } };
@@ -118,6 +119,46 @@ for (let n = 0; n < 40; n++) {
   }
 }
 
+
+// ---------- device profile (auto optimisation) ----------
+const phones = [ // [cores, memoryGb, benchMs, webgl2] -> tier
+  [[8, 8, 6, true], "guclu"], [[8, 12, 4, true], "guclu"], [[8, 6, 10, true], "guclu"], [[8, 8, 20, true], "guclu"],
+  [[8, 4, 20, true], "orta"], [[6, 4, 25, true], "orta"], [[8, 3, 35, true], "zayif"], [[4, 4, 15, true], "orta"],
+  [[4, 2, 40, true], "zayif"], [[4, 3, 60, true], "zayif"], [[2, 1, 90, true], "zayif"], [[8, 8, 6, false], "zayif"],
+  [[8, 0, 8, true], "guclu"], [[4, 0, 35, true], "zayif"], [[6, 6, 28, true], "orta"],
+];
+for (const [[cores, memoryGb, bench, webgl2], want] of phones) {
+  const got = deviceTier({ cores, memoryGb, benchMs: bench, webgl2 });
+  check(got === want, `phone ${cores}c/${memoryGb}GB/${bench}ms/webgl2=${webgl2} -> ${want} (got ${got})`);
+}
+for (const tier of PROFILES) {
+  for (const sys of Object.keys(SYSTEMS)) {
+    const o = emulatorOptions(tier, sys);
+    check(["enabled", "disabled"].includes(o.webgl2Enabled) && ["enabled", "disabled"].includes(o.rewindEnabled), `${tier}/${sys}: valid base options`);
+    check(Object.values(o).every((v) => typeof v === "string"), `${tier}/${sys}: option values are strings`);
+  }
+}
+check(emulatorOptions("guclu", "PS1").pcsx_rearmed_neon_enhancement_enable === "enabled", "strong phone: sharper PS1 picture");
+check(emulatorOptions("zayif", "PS1").pcsx_rearmed_frameskip_type === "auto", "weak phone: PS1 skips frames when behind");
+check(emulatorOptions("zayif", "SNES").snes9x_frameskip === "auto" && emulatorOptions("guclu", "SNES").snes9x_frameskip === "disabled", "SNES frameskip by tier");
+check(emulatorOptions("zayif", "NES").webgl2Enabled === "disabled" && emulatorOptions("orta", "NES").webgl2Enabled === "enabled", "WebGL2 off only on weak phones");
+check(emulatorOptions("guclu", "GB").rewindEnabled === "enabled" && emulatorOptions("orta", "GB").rewindEnabled === "disabled", "rewind only on strong phones");
+let tick = 0;
+check(benchMs(() => (tick += 7)) === 7, "speed test measures elapsed time");
+check(benchMs() > 0, "speed test runs");
+const mem = new Map();
+const store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+check(loadProfile(store) === null, "no saved profile at first");
+saveProfile({ choice: "zayif", info: { cores: 8 } }, store);
+check(loadProfile(store)?.choice === "zayif", "profile choice is saved");
+store.setItem("omniplay-profile", "{broken");
+check(loadProfile(store) === null, "broken saved profile is ignored");
+check(summary({ cores: 8, memoryGb: 6, webgl2: true }) === "8 çekirdek · 6 GB", "summary text");
+check(summary({ cores: 4, memoryGb: 0, webgl2: false }).includes("WebGL2 yok"), "summary mentions missing WebGL2");
+const playSrc = await src("play.js");
+check(/EJS_defaultOptions = emulatorOptions\(currentProfile\(\)\.tier, game\.system\)/.test(playSrc), "player uses the tuned options");
+check(/html\.lite/.test(await src("style.css")), "light interface styles exist");
+
 // ---------- build output and page wiring ----------
 const [html, css, app] = await Promise.all([src("index.html"), src("style.css"), src("app.js")]);
 for (const id of [...app.matchAll(/\$\("([\w-]+)"\)/g)].map((m) => m[1]).filter((v, i, a) => a.indexOf(v) === i)) {
@@ -130,7 +171,7 @@ check(!/https?:\/\//.test(app.replace(/\/\/.*$/gm, "")), "app.js makes no networ
 check(/prefers-reduced-motion/.test(css), "background animation respects reduced motion");
 check(!/#ff40a0|255, 64, 160/i.test(css), "no leftover pink from the old theme");
 const built = await readdir(fileURLToPath(new URL("../www/", import.meta.url)));
-for (const f of ["index.html", "app.js", "systems.js", "zip.js", "db.js", "play.html", "play.js", "style.css", "logo.png", "wallpaper.png"]) {
+for (const f of ["index.html", "app.js", "systems.js", "zip.js", "db.js", "play.html", "play.js", "style.css", "logo.png", "wallpaper.png", "device.js"]) {
   check(built.includes(f), `build contains ${f}`);
 }
 const builtCss = await readFile(fileURLToPath(new URL("../www/style.css", import.meta.url)), "utf8");

@@ -3,6 +3,7 @@
 import * as DB from "./db.js";
 import { SYSTEMS, EXTENSIONS, ARCHIVES, ACCEPT, extOf, cleanTitle, binSystem, initials } from "./systems.js";
 import { storeZip, cueTracks } from "./zip.js";
+import { PROFILES, PROFILE_LABEL, currentProfile, saveProfile, measureDevice, applyUiTier, summary, deviceTier } from "./device.js";
 
 export const APP_VERSION = "0.2.0";
 
@@ -256,18 +257,36 @@ $("settings-btn").onclick = async () => {
     const est = await navigator.storage.estimate();
     usage = `${fmtSize(est.usage || 0)} kullanılıyor`;
   } catch { usage = "bilinmiyor"; }
+  const stored = currentProfile();
+  const prof = { ...stored, autoTier: deviceTier(stored.info) };
   const b = sheet(`<h2>Ayarlar</h2>
     <table class="kv">
       <tr><td>Depolama</td><td>${esc(usage)} · ${games.length} oyun</td></tr>
       <tr><td>PS1 BIOS</td><td>${bios ? `<span class="ok">Yüklü</span> (${esc(bios.name)})` : "Yok — çoğu oyun BIOS'suz da çalışır"}</td></tr>
     </table>
+    <label for="s-prof">Performans profili <small>(${esc(summary(prof.info))})</small></label>
+    <select id="s-prof">${["otomatik", ...PROFILES].map((k) => `<option value="${k}" ${prof.choice === k ? "selected" : ""}>${k === "otomatik" ? `Otomatik (${PROFILE_LABEL[prof.autoTier]})` : PROFILE_LABEL[k]}</option>`).join("")}</select>
+    <p class="hint">Güçlü: PS1 için daha net görüntü ve geri sarma. Zayıf: kare atlama, sade arayüz, daha az pil.</p>
     <div class="stack">
+      <button id="s-remeasure">Bu telefonu yeniden ölç</button>
       <button id="s-bios">${bios ? "PS1 BIOS'u değiştir" : "PS1 BIOS ekle (isteğe bağlı)"}</button>
       ${bios ? '<button class="danger" id="s-bios-del">PS1 BIOS\'u kaldır</button>' : ""}
     </div>
     <p>Kontroller, ses, görüntü filtresi ve kayıt yuvaları oyun ekranındaki menüden ayarlanır. Bluetooth / USB oyun kolları otomatik tanınır.</p>
     <div class="row"><button id="s-close">Kapat</button></div>`);
   b.querySelector("#s-close").onclick = closeSheet;
+  b.querySelector("#s-prof").onchange = (e) => {
+    saveProfile({ choice: e.target.value, info: prof.info });
+    applyUiTier(currentProfile().tier);
+    toast(`Profil: ${e.target.selectedOptions[0].textContent}`);
+  };
+  b.querySelector("#s-remeasure").onclick = () => {
+    const info = measureDevice();
+    saveProfile({ choice: "otomatik", info });
+    applyUiTier(currentProfile().tier);
+    closeSheet();
+    toast(`Ölçüldü: ${PROFILE_LABEL[currentProfile().tier]} · ${summary(info)}`);
+  };
   b.querySelector("#s-bios").onclick = () => $("bios-file").click();
   const del = b.querySelector("#s-bios-del");
   if (del) del.onclick = async () => { await DB.del("bios", "PS1"); closeSheet(); toast("PS1 BIOS kaldırıldı"); };
@@ -294,5 +313,6 @@ $("about-btn").onclick = () => {
   b.querySelector("#a-close").onclick = closeSheet;
 };
 
+applyUiTier(currentProfile().tier);
 $("ver").textContent = "v" + APP_VERSION;
 load();
