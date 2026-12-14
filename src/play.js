@@ -2,6 +2,7 @@
 // EmulatorJS (libretro cores compiled to WebAssembly, bundled under ejs/ — no CDN).
 import * as DB from "./db.js";
 import { SYSTEMS } from "./systems.js";
+import { currentProfile, emulatorOptions } from "./device.js";
 
 const id = new URLSearchParams(location.search).get("id");
 let game = null;
@@ -60,6 +61,7 @@ async function start() {
   window.EJS_CacheLimit = 0;                      // the game already lives in our library; don't copy it
   window.EJS_disableDatabases = true;
   window.EJS_Buttons = { netplay: false, exitEmulation: false }; // no online play; our own back button exits
+  window.EJS_defaultOptions = emulatorOptions(currentProfile().tier, game.system); // tuned to this phone
   if (game.system === "PS1") {
     const bios = await DB.get("bios", "PS1");
     if (bios) window.EJS_biosUrl = new File([bios], bios.name || "scph5501.bin");

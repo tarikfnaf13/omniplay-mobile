@@ -10,13 +10,15 @@ import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 
 const ROOT = fileURLToPath(new URL("../www/", import.meta.url));
-const SHOTS = fileURLToPath(new URL("./shots/showcase/", import.meta.url));
+const SHOTS = fileURLToPath(new URL(`./shots/${process.env.OUT || "showcase"}/`, import.meta.url));
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
                 ".json": "application/json", ".wasm": "application/wasm" };
 const W = Number(process.env.W || 412), H = Number(process.env.H || 915);
-const GAMES = ["Neon Runner.nes", "Pixel Kale.sfc", "Uzay Tavşanı.gba", "Kristal Mağarası.gb", "Retro Rally.md",
+const EXTRA = Number(process.env.EXTRA || 0);
+const BASE_GAMES = ["Neon Runner.nes", "Pixel Kale.sfc", "Uzay Tavşanı.gba", "Kristal Mağarası.gb", "Retro Rally.md",
   "Gece Ninjası.pce", "Balon Avcısı.gbc", "Ejderha Adası.sfc", "Robot Fabrikası.sms", "Yıldız Pilotu.gg"];
+const GAMES = [...BASE_GAMES, ...Array.from({ length: EXTRA }, (_, i) => `Deneme Oyunu ${String(i + 1).padStart(3, "0")}.${["nes", "sfc", "gba", "md", "gb"][i % 5]}`)];
 
 const server = http.createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -122,7 +124,8 @@ try {
   await waitFor(`document.querySelectorAll(".game").length===${GAMES.length} && document.querySelector(".hero")`);
   await sleep(600);
   await shot("1-kutuphane.png");
-  await js(`window.scrollTo(0, 420)`); await sleep(300); await shot("2-kutuphane-asagi.png"); await js(`window.scrollTo(0, 0)`);
+  await js(`window.scrollTo(0, 420)`); await sleep(300); await shot("2-kutuphane-asagi.png");
+  await js(`window.scrollTo(0, document.body.scrollHeight)`); await sleep(400); await shot("2b-en-alt.png"); await js(`window.scrollTo(0, 0)`);
   await js(`document.querySelector('[data-tab="favorites"]').click()`); await sleep(300); await shot("3-favoriler.png");
   await js(`document.querySelector('[data-tab="library"]').click(); document.querySelector('[data-sys="SNES"]').click()`); await sleep(300); await shot("4-snes-filtre.png");
   await js(`document.querySelector('[data-sys=""]').click(); document.querySelector("[data-more]").click()`); await sleep(400); await shot("5-oyun-menusu.png");

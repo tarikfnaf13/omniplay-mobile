@@ -44,7 +44,8 @@ PS2 yalnızca masaüstünde (telefonda bu yolla çalışmaz).
 npm install
 npm run build        # www/ üret
 npm test             # headless Chrome uçtan uca test (kendi yaptığımız küçük NES test programıyla)
-npm run test:all     # birim testleri (269) + uçtan uca + her çekirdeğin açılışı
+npm run test:all     # birim testleri (359) + uçtan uca + her çekirdeğin açılışı
+PROFILE=zayif node tests/systems.mjs   # çekirdekleri belirli bir cihaz profiliyle açar
 node tests/showcase.mjs  # tanıtım ekran görüntüleri (uydurma oyun adlarıyla)
 node tests/systems.mjs   # her çekirdeği kendi test programıyla açar (NES…PCE, PS1 cue+bin), konsol hatalarını listeler
 npx cap sync android
@@ -61,7 +62,11 @@ Logo ve dalgalı lacivert duvar kağıdı tasarımcımızdan (`src/logo.png`, `s
 başındaki değişkenlerde. Oyunlar kapak kartı olarak, son oynanan oyun "Kaldığın yerden devam et" kartında görünür.
 Android simgesi ve açılış ekranı `python tools/make_icons.py` ile logodan üretilir.
 
-**0.2.0:** yeni logo ve tasarım, kapak kartları, devam et kartı, konsol filtrelerinde renkli noktalar, 269 birim testi.
+**0.2.0:** yeni logo ve tasarım, kapak kartları, devam et kartı, konsol filtrelerinde renkli noktalar, 359 birim testi.
+
+**Otomatik optimizasyon (`src/device.js`):** ilk açılışta telefon ölçülür (çekirdek, RAM, WebGL2, kısa hız testi) ve
+Güçlü / Orta / Zayıf profili seçilir. Güçlü: PS1 için daha net görüntü, geri sarma. Zayıf: kare atlama, WebGL1, sade arayüz
+(bulanıklık ve hareketli ışık kapalı). Ayarlar'dan profil sabitlenebilir ya da telefon yeniden ölçülebilir.
 
 ## Bilinen sınırlar
 - İlk sürüm: geniş bir telefon yelpazesinde henüz denenmedi — sorunları Issues'a yazabilirsin.
