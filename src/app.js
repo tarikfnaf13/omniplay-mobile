@@ -3,7 +3,7 @@
 import * as DB from "./db.js";
 import { SYSTEMS, EXTENSIONS, ARCHIVES, ACCEPT, extOf, cleanTitle } from "./systems.js";
 
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.1.1";
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -181,7 +181,9 @@ async function gameMenu(id) {
 }
 
 // ---------- import ----------
-$("file").accept = ACCEPT;
+// Android's picker turns "accept" into MIME types and silently drops extensions it has no MIME
+// for (.sfc, .nes, .gba…), which greys out every ROM. In the app, show all files and filter here.
+if (!window.Capacitor?.isNativePlatform?.()) $("file").accept = ACCEPT;
 $("add").onclick = () => $("file").click();
 $("file").onchange = async (e) => {
   const files = [...e.target.files];
