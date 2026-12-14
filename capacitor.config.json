@@ -1,0 +1,9 @@
+{
+  "appId": "com.tarikfnaf13.omniplay",
+  "appName": "OmniPlay",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

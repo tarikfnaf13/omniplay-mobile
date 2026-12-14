@@ -1,0 +1,9 @@
+node_modules/
+www/
+cikti/
+tests/shots/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
