@@ -1,10 +1,10 @@
 // OmniPlay Mobile — library screen: import games, browse, favourites, recent, settings.
 // Games never leave the device; there is no network code here.
 import * as DB from "./db.js";
-import { SYSTEMS, EXTENSIONS, ARCHIVES, ACCEPT, extOf, cleanTitle, binSystem } from "./systems.js";
+import { SYSTEMS, EXTENSIONS, ARCHIVES, ACCEPT, extOf, cleanTitle, binSystem, initials } from "./systems.js";
 import { storeZip, cueTracks } from "./zip.js";
 
-export const APP_VERSION = "0.1.2";
+export const APP_VERSION = "0.2.0";
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -87,7 +87,7 @@ function render() {
   const present = [...new Set(games.map((g) => g.system))];
   $("chips").innerHTML = present.length > 1
     ? [["", "Tümü"], ...present.map((s) => [s, SYSTEMS[s].name])].map(([k, t]) =>
-        `<button data-sys="${k}" class="${systemFilter === k ? "on" : ""}">${esc(t)}</button>`).join("")
+        `<button data-sys="${k}" class="${systemFilter === k ? "on" : ""}">${k ? `<i class="dot ${k}"></i>` : ""}${esc(t)}</button>`).join("")
     : "";
 
   const list = visible();
@@ -99,12 +99,28 @@ function render() {
           <p>OmniPlay oyun içermez. Yalnızca sahibi olduğun oyunların yedeklerini kullan.</p></div>`;
     return;
   }
-  $("list").innerHTML = list.map((g) => `
+  // "Continue" card for the last played game, only on the plain library view.
+  const last = games.filter((g) => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed)[0];
+  const showHero = last && tab === "library" && !systemFilter && !$("q").value.trim();
+  const hero = showHero ? `
+    <div class="hero ${esc(last.system)}" data-id="${esc(last.id)}" role="button" tabindex="0" aria-label="${esc(last.title)} devam et">
+      <div class="hero-text">
+        <small>KALDIĞIN YERDEN DEVAM ET</small>
+        <b>${esc(last.title)}</b>
+        <span>${esc(SYSTEMS[last.system].full)} · ${fmtPlaytime(last.playSeconds)}</span>
+      </div>
+      <span class="hero-play" aria-hidden="true">▶</span>
+    </div>` : "";
+  $("list").innerHTML = hero + list.map((g) => `
     <div class="game" data-id="${esc(g.id)}" role="button" tabindex="0" aria-label="${esc(g.title)} oyna">
-      <div class="badge ${esc(g.system)}">${esc(SYSTEMS[g.system].name)}</div>
+      <div class="cover ${esc(g.system)}" aria-hidden="true">
+        <span class="sys">${esc(SYSTEMS[g.system].name)}</span>
+        <span class="mono">${esc(initials(g.title))}</span>
+        ${g.favorite ? '<span class="fav">★</span>' : ""}
+      </div>
       <div class="info">
         <div class="title">${g.favorite ? '<span class="star">★</span> ' : ""}${esc(g.title)}</div>
-        <div class="sub">${esc(SYSTEMS[g.system].full)} · ${fmtPlaytime(g.playSeconds)}</div>
+        <div class="sub">${fmtPlaytime(g.playSeconds)}</div>
       </div>
       <button class="more" data-more="${esc(g.id)}" aria-label="${esc(g.title)} seçenekleri">⋯</button>
     </div>`).join("");

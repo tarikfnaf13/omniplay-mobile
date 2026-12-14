@@ -46,3 +46,9 @@ export function cleanTitle(name) {
 }
 
 export const ACCEPT = [...Object.keys(EXTENSIONS), "bin", ...ARCHIVES].map((e) => "." + e).join(",");
+
+/** Up to two capital letters for a game's generated cover ("Super Mario Bros" → "SM"). */
+export function initials(title) {
+  const words = String(title).replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toLocaleUpperCase("tr");
+}
