@@ -23,8 +23,13 @@ export const EXTENSIONS = {
   chd: "PS1", pbp: "PS1", cue: "PS1", m3u: "PS1",
 };
 
-// Archives can hold any system: the player picks it on import.
-export const ARCHIVES = ["zip", "7z"];
+// Archives can hold any system: the player picks it on import. EmulatorJS unpacks all three.
+export const ARCHIVES = ["zip", "7z", "rar"];
+
+// ".bin" is both a Mega Drive cartridge (at most ~10 MB) and a PS1 disc track (tens of MB and up).
+export function binSystem(size) {
+  return size >= 16 * 1024 * 1024 ? "PS1" : "MD";
+}
 
 export const CORES = [...new Set(Object.values(SYSTEMS).map((s) => s.core))];
 
@@ -40,4 +45,4 @@ export function cleanTitle(name) {
   return t || stem;
 }
 
-export const ACCEPT = [...Object.keys(EXTENSIONS), ...ARCHIVES].map((e) => "." + e).join(",");
+export const ACCEPT = [...Object.keys(EXTENSIONS), "bin", ...ARCHIVES].map((e) => "." + e).join(",");

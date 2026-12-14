@@ -1,4 +1,4 @@
-# OmniPlay Mobil (Android) — v0.1.0
+# OmniPlay Mobil (Android) — v0.1.2
 
 [OmniPlay](https://github.com/tarikfnaf13/omniplay) masaüstü emülatörünün Android sürümü. Oyun içermez; kullanıcı kendi
 oyun dosyalarını ekler. Her şey cihazda kalır, uygulama internete veri göndermez.
@@ -17,8 +17,12 @@ oyun dosyalarını ekler. Her şey cihazda kalır, uygulama internete veri gönd
 | Game Boy Advance | .gba | mGBA |
 | Mega Drive, Master System, Game Gear | .md .gen .smd .sms .sg .gg | Genesis Plus GX |
 | PC Engine | .pce | Mednafen PCE |
-| PlayStation | .chd .pbp .cue .m3u | PCSX ReARMed (BIOS isteğe bağlı) |
-| Arşiv | .zip .7z | eklerken sistem sorulur |
+| PlayStation | .chd .pbp .bin .cue+.bin .m3u | PCSX ReARMed (BIOS isteğe bağlı) |
+| Arşiv | .zip .7z .rar | eklerken sistem sorulur |
+
+PS1 `.cue` oyunlarında `.cue` dosyasını **yanındaki `.bin` dosyalarıyla birlikte** seç; OmniPlay hepsini tek bir
+kütüphane kaydında birleştirir. Tek başına `.bin`: 16 MB'tan büyükse PS1, küçükse Mega Drive sayılır.
+Telefonda en az yer kaplayan ve en hızlı açılan PS1 biçimi `.chd`'dir.
 
 PS2 yalnızca masaüstünde (telefonda bu yolla çalışmaz).
 
@@ -40,6 +44,7 @@ PS2 yalnızca masaüstünde (telefonda bu yolla çalışmaz).
 npm install
 npm run build        # www/ üret
 npm test             # headless Chrome uçtan uca test (kendi yaptığımız küçük NES test programıyla)
+node tests/systems.mjs   # her çekirdeği kendi test programıyla açar (NES…PCE, PS1 cue+bin), konsol hatalarını listeler
 npx cap sync android
 cd android && gradlew.bat assembleDebug
 ```
