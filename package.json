@@ -8,14 +8,12 @@
     "build": "node tools/build.mjs",
     "android": "npm run build && npx cap sync android",
     "test": "node tests/e2e.mjs",
-    "test:all": "node tests/unit.mjs && node tests/e2e.mjs && node tests/systems.mjs",
-    "ios": "npm run build && npx cap sync ios"
+    "test:all": "node tests/unit.mjs && node tests/e2e.mjs && node tests/systems.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
     "@capacitor/app": "^7.1.2",
     "@capacitor/core": "^7.6.11",
-    "@capacitor/ios": "^7.6.11",
     "@emulatorjs/core-fceumm": "^4.2.3",
     "@emulatorjs/core-gambatte": "^4.2.3",
     "@emulatorjs/core-genesis_plus_gx": "^4.2.3",

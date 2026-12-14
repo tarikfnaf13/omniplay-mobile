@@ -1,4 +1,4 @@
-# Generates the Android and iOS launcher icons and splash screens from the OmniPlay logo
+# Generates the Android launcher icons and splash screens from the OmniPlay logo
 # (white drop mark on navy, designer's files in Desktop\Klasörler\Gorseller\OmniPlay-Logo).
 # Run: python tools/make_icons.py
 from pathlib import Path
@@ -83,17 +83,4 @@ for folder in RES.glob("drawable*"):
         bg.alpha_composite(sized, (round(x0 * k) - left, round(y0 * k) - top))
     bg.convert("RGB").save(splash)
 
-# iOS: one 1024 px app icon (no transparency allowed) and the 2732 px square splash, three copies.
-IOS = ROOT / "ios" / "App" / "App" / "Assets.xcassets"
-if IOS.exists():
-    tile(1024, rounded=False).convert("RGB").save(IOS / "AppIcon.appiconset" / "AppIcon-512@2x.png")
-    n = 2732
-    k = n / min(WALL.size)
-    bg = WALL.resize((int(WALL.width * k), int(WALL.height * k)), Image.LANCZOS).convert("RGBA")
-    bg.alpha_composite(Image.new("RGBA", bg.size, (4, 6, 26, 110)))
-    for img, (x0, y0, x1, y1) in ((MARK, MARK_BOX), (WORD, WORD_BOX)):
-        sized = img.resize((round((x1 - x0) * k), round((y1 - y0) * k)), Image.LANCZOS)
-        bg.alpha_composite(sized, (round(x0 * k), round(y0 * k)))
-    for name in ("splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"):
-        bg.convert("RGB").save(IOS / "Splash.imageset" / name)
 print("icons and splash screens written")
