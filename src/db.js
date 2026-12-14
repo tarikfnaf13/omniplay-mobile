@@ -31,8 +31,18 @@ function run(store, mode, fn) {
   }));
 }
 
-export const get = (store, key) => run(store, "readonly", (s) => s.get(key));
-export const put = (store, key, value) => run(store, "readwrite", (s) => { s.put(value, key); });
+// Some WebKit builds refuse to keep a Blob/File in IndexedDB (the write fails with a null error).
+// Then the bytes are stored as an ArrayBuffer and turned back into a File when read, so callers
+// always get a File/Blob back either way.
+const unwrap = (v) => (v && v.__blob ? new File([v.data], v.name, { type: v.type }) : v);
+
+export const get = (store, key) => run(store, "readonly", (s) => s.get(key)).then(unwrap);
+export const put = (store, key, value) => run(store, "readwrite", (s) => { s.put(value, key); })
+  .catch(async (err) => {
+    if (!(value instanceof Blob)) throw err;
+    const data = await value.arrayBuffer();
+    return run(store, "readwrite", (s) => { s.put({ __blob: true, name: value.name || "", type: value.type, data }, key); });
+  });
 export const del = (store, key) => run(store, "readwrite", (s) => { s.delete(key); });
-export const all = (store) => run(store, "readonly", (s) => s.getAll());
+export const all = (store) => run(store, "readonly", (s) => s.getAll()).then((list) => list.map(unwrap));
 export const keys = (store) => run(store, "readonly", (s) => s.getAllKeys());
