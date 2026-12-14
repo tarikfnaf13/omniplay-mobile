@@ -1,9 +1,10 @@
 // OmniPlay Mobile — library screen: import games, browse, favourites, recent, settings.
 // Games never leave the device; there is no network code here.
 import * as DB from "./db.js";
-import { SYSTEMS, EXTENSIONS, ARCHIVES, ACCEPT, extOf, cleanTitle } from "./systems.js";
+import { SYSTEMS, EXTENSIONS, ARCHIVES, ACCEPT, extOf, cleanTitle, binSystem } from "./systems.js";
+import { storeZip, cueTracks } from "./zip.js";
 
-export const APP_VERSION = "0.1.1";
+export const APP_VERSION = "0.1.2";
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,12 +23,12 @@ const fmtSize = (n) => (n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 10
 
 // ---------- toast + bottom sheet ----------
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 2400) {
   const t = $("toast");
   t.textContent = msg;
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), 2400);
+  if (ms) toastTimer = setTimeout(() => (t.hidden = true), ms);
 }
 
 function sheet(html) {
@@ -186,12 +187,30 @@ async function gameMenu(id) {
 if (!window.Capacitor?.isNativePlatform?.()) $("file").accept = ACCEPT;
 $("add").onclick = () => $("file").click();
 $("file").onchange = async (e) => {
-  const files = [...e.target.files];
+  let files = [...e.target.files];
   e.target.value = "";
   let added = 0, skipped = 0;
+  const missingTracks = [];
+
+  // A .cue sheet only works next to its .bin tracks: pack each complete set into one zip.
+  const byName = new Map(files.map((f) => [f.name.toLowerCase(), f]));
+  const jobs = [];
+  for (const cue of files.filter((f) => extOf(f.name) === "cue")) {
+    const tracks = cueTracks(await cue.text()).map((n) => byName.get(n.toLowerCase()));
+    if (!tracks.length || tracks.some((t) => !t)) { missingTracks.push(cue.name); files = files.filter((f) => f !== cue); continue; }
+    files = files.filter((f) => f !== cue && !tracks.includes(f));
+    jobs.push({ cue, tracks });
+  }
+  for (const { cue, tracks } of jobs) {
+    const zip = await storeZip([cue, ...tracks].map((f) => ({ name: f.name, blob: f })),
+      (done, total) => toast(`${cleanTitle(cue.name)} hazırlanıyor… %${Math.floor((done / total) * 100)}`, 0));
+    files.push(new File([zip], cue.name.replace(/\.cue$/i, ".zip"), { type: "application/zip" }));
+    files[files.length - 1].system = "PS1";
+  }
+
   for (const f of files) {
     const ext = extOf(f.name);
-    let system = EXTENSIONS[ext];
+    let system = f.system || EXTENSIONS[ext] || (ext === "bin" ? binSystem(f.size) : undefined);
     if (!system && ARCHIVES.includes(ext)) system = await pickSystem(f.name);
     if (!system) { skipped++; continue; }
     const dup = games.find((g) => g.fileName === f.name && g.size === f.size);
@@ -204,7 +223,11 @@ $("file").onchange = async (e) => {
     added++;
   }
   render();
-  toast(added ? `${added} oyun eklendi${skipped ? ` · ${skipped} atlandı` : ""}` : "Desteklenen yeni oyun bulunamadı");
+  if (missingTracks.length) {
+    toast(`${missingTracks.join(", ")}: .cue dosyasını yanındaki .bin dosyalarıyla birlikte seç`, 6000);
+  } else {
+    toast(added ? `${added} oyun eklendi${skipped ? ` · ${skipped} atlandı` : ""}` : "Desteklenen yeni oyun bulunamadı");
+  }
   // Ask the browser/WebView to keep our storage even when the phone is low on space.
   navigator.storage?.persist?.().catch(() => {});
 };
