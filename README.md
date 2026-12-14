@@ -1,7 +1,12 @@
 # OmniPlay Mobil (Android) — v0.1.0
 
-OmniPlay masaüstü emülatörünün Android sürümü. Oyun içermez; kullanıcı kendi oyun dosyalarını ekler.
-Her şey cihazda kalır, uygulama internete veri göndermez.
+[OmniPlay](https://github.com/tarikfnaf13/omniplay) masaüstü emülatörünün Android sürümü. Oyun içermez; kullanıcı kendi
+oyun dosyalarını ekler. Her şey cihazda kalır, uygulama internete veri göndermez.
+
+## Kurulum (Android 7+)
+1. [Releases](https://github.com/tarikfnaf13/omniplay-mobile/releases/latest) sayfasından `OmniPlay-Mobil-<sürüm>.apk` dosyasını indir.
+2. Telefonda aç; "bilinmeyen kaynaklardan yükleme" izni istenirse bu kez izin ver.
+3. OmniPlay'i aç → **+ Oyun ekle** → telefonundaki oyun dosyalarını seç.
 
 ## Desteklenen sistemler
 | Sistem | Uzantılar | Çekirdek (libretro) |
@@ -40,18 +45,18 @@ cd android && gradlew.bat assembleDebug
 ```
 Ortam: `JAVA_HOME=C:\Program Files\Android\openjdk\jdk-21.0.8`, `ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk`.
 Yol "ö" içerdiği için `android/gradle.properties`'de `android.overridePathCheck=true` var.
-Test APK'sı: `cikti\OmniPlay-Mobil-test.apk` (debug imzalı).
+Sürüm APK'sı: `gradlew.bat assembleRelease` → `android/app/build/outputs/apk/release/app-release.apk`.
+İmza: `android/keystore.properties` (git'e girmez) anahtarı repo dışında tutar; dosya yoksa APK imzasız çıkar.
+Simgeler: `python tools/make_icons.py` (logo değişince yeniden çalıştır).
 
 ## Tasarım
 Renkler `src/style.css` başındaki değişkenlerde, logo `src/logo.svg` (şimdilik geçici). Tasarımcının logosu ve
 tasarımı gelince bu iki yer + Android simgesi (`android/app/src/main/res/mipmap-*`) güncellenecek.
 
-## Yayın öncesi yapılacaklar
-- Gerçek bir Android telefonda deneme (henüz yapılmadı)
-- Tasarım + uygulama simgesi
-- Sürüm imzası (release keystore) ve Play Store / GitHub Release
-- Lisans kontrolü: Snes9x çekirdeğinin lisansı ticari kullanımı yasaklar. Uygulama ücretsiz ve reklamsız
-  dağıtılırsa sorun yok; ücretli/reklamlı olacaksa SNES için başka çekirdek gerekir.
+## Bilinen sınırlar
+- İlk sürüm: geniş bir telefon yelpazesinde henüz denenmedi — sorunları Issues'a yazabilirsin.
+- PS1 oyunları büyük olduğu için uygulama depolamasında yer kaplar.
+- Snes9x çekirdeğinin lisansı ticari kullanımı yasaklar; OmniPlay ücretsiz ve reklamsızdır.
 
 ## Lisans
 GPL-3.0-or-later (masaüstü OmniPlay ile aynı). EmulatorJS GPL-3.0; her libretro çekirdeği kendi lisansıyla.
