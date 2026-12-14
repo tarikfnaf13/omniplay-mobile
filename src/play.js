@@ -68,6 +68,12 @@ async function start() {
   }
   window.EJS_onGameStart = () => { startedAt = Date.now(); window.__omniStarted = true; };
 
+  // EmulatorJS looks up MediaRecorder (for its screen-recording button) while starting; iOS 14.0-14.2
+  // and some WebKit builds don't have it, and the game then failed to start. A stand-in keeps the
+  // game working; only the recording button is unavailable there.
+  if (!window.MediaRecorder) {
+    window.MediaRecorder = class { static isTypeSupported() { return false; } start() {} stop() {} };
+  }
   const s = document.createElement("script");
   s.src = "ejs/loader.js";
   s.onerror = () => fail("Emülatör dosyaları yüklenemedi.");
