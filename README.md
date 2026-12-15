@@ -1,4 +1,4 @@
-# OmniPlay Mobil (Android) — v0.2.0
+# OmniPlay Mobil (Android) — v0.3.0
 
 [OmniPlay](https://github.com/tarikfnaf13/omniplay) masaüstü emülatörünün Android sürümü. Oyun içermez; kullanıcı kendi
 oyun dosyalarını ekler. Her şey cihazda kalır, uygulama internete veri göndermez.
@@ -6,7 +6,7 @@ oyun dosyalarını ekler. Her şey cihazda kalır, uygulama internete veri gönd
 ## Kurulum (Android 7+)
 1. [Releases](https://github.com/tarikfnaf13/omniplay-mobile/releases/latest) sayfasından `OmniPlay-Mobil-<sürüm>.apk` dosyasını indir.
 2. Telefonda aç; "bilinmeyen kaynaklardan yükleme" izni istenirse bu kez izin ver.
-3. OmniPlay'i aç → **+ Oyun ekle** → telefonundaki oyun dosyalarını seç.
+3. OmniPlay'i aç → sağ üstteki **+** → telefonundaki oyun dosyalarını seç.
 
 ## Desteklenen sistemler
 | Sistem | Uzantılar | Çekirdek (libretro) |
@@ -27,7 +27,8 @@ Telefonda en az yer kaplayan ve en hızlı açılan PS1 biçimi `.chd`'dir.
 PS2 yalnızca masaüstünde (telefonda bu yolla çalışmaz).
 
 ## Özellikler
-- Kütüphane: Kütüphane / Son oynananlar / Favoriler sekmeleri, arama, sistem filtresi, oynama süresi
+- Konsol tarzı kütüphane: üstte kayan sistem kartları (Tümü, Son oynananlar, Favoriler ve her sistem), altta oyun listesi
+  ve seçili oyunun detay paneli; bir dokunuş seçer, ikincisi açar. Arama, oynama süresi, Bluetooth kol ile gezinme
 - Oyun menüsü: oyna, favori, yeniden adlandır, sil
 - Oyun ekranı (EmulatorJS): dokunmatik oyun kolu, Bluetooth/USB kol desteği, durum kaydetme/yükleme,
   hileler, ses, ekran filtreleri; oyun içi kayıtlar (SRAM) cihazda saklanır
@@ -59,8 +60,11 @@ Simgeler: `python tools/make_icons.py` (logo değişince yeniden çalıştır).
 
 ## Tasarım
 Logo ve dalgalı lacivert duvar kağıdı tasarımcımızdan (`src/logo.png`, `src/wallpaper.png`); renkler `src/style.css`
-başındaki değişkenlerde. Oyunlar kapak kartı olarak, son oynanan oyun "Kaldığın yerden devam et" kartında görünür.
+başındaki değişkenlerde. Yazı tipleri Russo One ve Chakra Petch (SIL OFL, `src/fonts/`, lisansları yanında).
 Android simgesi ve açılış ekranı `python tools/make_icons.py` ile logodan üretilir.
+
+**0.3.0:** EmulationStation tarzı yeni arayüz: sistem kartları şeridi, liste + detay paneli, seçili sistemin rengine
+bürünen ekran, kolla gezinme (←→/LB RB sistem, ↑↓ oyun, A oyna, Y favori), yeni yazı tipleri.
 
 **0.2.0:** yeni logo ve tasarım, kapak kartları, devam et kartı, konsol filtrelerinde renkli noktalar, 359 birim testi.
 

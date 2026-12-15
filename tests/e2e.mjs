@@ -140,15 +140,16 @@ try {
   check("title cleaned from the file name", await js(`return document.querySelector(".game .title").textContent.trim()==="OmniPlay Test"`));
   await shot("2-kutuphane.png");
 
-  // Favourite through the ⋯ menu.
+  // Favourite through the ••• menu.
   await js(`document.querySelector("[data-more]").click()`);
   await waitFor(`!document.getElementById("sheet").hidden`);
   await shot("3-oyun-menusu.png");
   await js(`document.getElementById("m-fav").click()`);
-  await waitFor(`document.getElementById("n-favorites").textContent==="(1)"`);
+  await waitFor(`document.getElementById("n-favorites").textContent==="1"`);
   check("favourite added", true);
 
-  // Play: the bundled core boots the ROM offline.
+  // Play: the highlighted game is shown in the detail panel; tapping it again starts it. The bundled core boots the ROM offline.
+  check("highlighted game shown in the detail panel", await js(`return document.querySelector(".game").classList.contains("sel") && document.querySelector("#detail h2").textContent==="OmniPlay Test"`));
   await js(`document.querySelector(".game").click()`);
   await waitFor(`location.pathname.endsWith("play.html")`);
   await waitFor(`window.__omniStarted===true`, 60000);
@@ -163,7 +164,7 @@ try {
   // Back to the library: play time and recent list are updated.
   await js(`document.getElementById("back").click()`);
   await waitFor(`location.pathname.endsWith("index.html") && document.querySelectorAll(".game").length===1`);
-  check("play time recorded and game listed as recent", await js(`return document.getElementById("n-recent").textContent==="(1)" && !document.querySelector(".game .sub").textContent.includes("hiç oynanmadı")`));
+  check("play time recorded and game listed as recent", await js(`return document.getElementById("n-recent").textContent==="1" && !document.querySelector(".game .sub").textContent.includes("hiç oynanmadı")`));
   await shot("5-geri-donus.png");
 
   // Device profile: settings show it; pinning "Zayıf" switches the light interface on.

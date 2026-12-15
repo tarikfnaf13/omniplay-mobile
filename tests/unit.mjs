@@ -165,15 +165,22 @@ for (const id of [...app.matchAll(/\$\("([\w-]+)"\)/g)].map((m) => m[1]).filter(
   check(html.includes(`id="${id}"`), `index.html has #${id} used by app.js`);
 }
 for (const key of Object.keys(SYSTEMS)) {
-  check(css.includes(`.cover.${key}`) && css.includes(`.hero.${key}`), `style.css colours the ${key} cover and continue card`);
+  check(css.includes(`.cover.${key}`) && css.includes(`.sys-card.${key}`) && css.includes(`.tag.${key}`), `style.css colours the ${key} cover, carousel card and tag`);
 }
 check(!/https?:\/\//.test(app.replace(/\/\/.*$/gm, "")), "app.js makes no network requests");
 check(/prefers-reduced-motion/.test(css), "background animation respects reduced motion");
 check(!/#ff40a0|255, 64, 160/i.test(css), "no leftover pink from the old theme");
 const built = await readdir(fileURLToPath(new URL("../www/", import.meta.url)));
-for (const f of ["index.html", "app.js", "systems.js", "zip.js", "db.js", "play.html", "play.js", "style.css", "logo.png", "wallpaper.png", "device.js"]) {
+for (const f of ["index.html", "app.js", "systems.js", "zip.js", "db.js", "play.html", "play.js", "style.css", "logo.png", "wallpaper.png", "device.js", "icons.js"]) {
   check(built.includes(f), `build contains ${f}`);
 }
+const builtFonts = await readdir(fileURLToPath(new URL("../www/fonts/", import.meta.url))).catch(() => []);
+for (const f of ["RussoOne-Regular.ttf", "ChakraPetch-Regular.ttf", "ChakraPetch-SemiBold.ttf", "ChakraPetch-Bold.ttf", "OFL-RussoOne.txt", "OFL-ChakraPetch.txt"]) {
+  check(builtFonts.includes(f), `build bundles fonts/${f}`);
+  check(css.includes(f) || f.startsWith("OFL"), `style.css loads ${f} locally`);
+}
+check(!/[★⋯▶]/.test(app), "no glyph icons left in the library (SVG icons instead)");
+check(/min-height: var\(--tap\)/.test(css) && /--tap: 48px/.test(css), "buttons keep 48px touch targets");
 const builtCss = await readFile(fileURLToPath(new URL("../www/style.css", import.meta.url)), "utf8");
 check(builtCss === css, "built style.css is up to date");
 
