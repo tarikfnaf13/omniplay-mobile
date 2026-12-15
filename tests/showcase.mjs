@@ -121,14 +121,15 @@ try {
       await DB.put("games", g.id, g);
     }`);
   await send("Page.reload");
-  await waitFor(`document.querySelectorAll(".game").length===${GAMES.length} && document.querySelector(".hero")`);
+  await waitFor(`document.querySelectorAll(".game").length===${GAMES.length} && document.querySelector("#detail .cover")`);
   await sleep(600);
   await shot("1-kutuphane.png");
   await js(`window.scrollTo(0, 420)`); await sleep(300); await shot("2-kutuphane-asagi.png");
   await js(`window.scrollTo(0, document.body.scrollHeight)`); await sleep(400); await shot("2b-en-alt.png"); await js(`window.scrollTo(0, 0)`);
-  await js(`document.querySelector('[data-tab="favorites"]').click()`); await sleep(300); await shot("3-favoriler.png");
-  await js(`document.querySelector('[data-tab="library"]').click(); document.querySelector('[data-sys="SNES"]').click()`); await sleep(300); await shot("4-snes-filtre.png");
-  await js(`document.querySelector('[data-sys=""]').click(); document.querySelector("[data-more]").click()`); await sleep(400); await shot("5-oyun-menusu.png");
+  await js(`document.querySelector('[data-tab="favorites"]').click()`); await sleep(700); await shot("3-favoriler.png");
+  await js(`document.querySelector('[data-sys="SNES"]').click()`); await sleep(700); await shot("4-snes-filtre.png");
+  await js(`document.querySelector('[data-tab="library"]').click()`); await sleep(700);
+  await js(`document.querySelector("[data-more]").click()`); await sleep(400); await shot("5-oyun-menusu.png");
   console.log("showcase saved to", SHOTS);
 } catch (e) {
   console.log("showcase failed:", e.message);
