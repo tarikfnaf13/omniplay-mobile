@@ -1,4 +1,23 @@
-# OmniPlay Mobil (Android) — v0.3.0
+# OmniPlay Mobil (Android) — v1.0.0
+
+> **1.0.0'dan itibaren** OmniPlay Mobil, OmniPlay masaüstüyle aynı **C++ koduyla** yapılıyor (SDL3, OpenGL ES 3.0,
+> Kotlin, NDK). Kaynak kod: [tarikfnaf13/omniplay](https://github.com/tarikfnaf13/omniplay) → `android/` ve `src/`.
+> Bu depodaki Capacitor/EmulatorJS kodu 0.x sürümlerine aittir ve arşiv olarak duruyor.
+>
+> 0.x'ten güncelleyince oyun listesi boş görünür: yeni sürüm oyunları kendi klasöründe tutar, sağ üstteki
+> **+ Oyun ekle** ile oyunlarını bir kez daha seçmen yeterli.
+
+![OmniPlay Mobil 1.0](https://raw.githubusercontent.com/tarikfnaf13/omniplay/main/docs/android-1-menu.png)
+
+## 1.0.0'da neler var
+- Konsol tarzı ana ekran: sistem kartları, oyun listesi, kapak ve OYNA düğmesi.
+- Ekranda dokunmatik kol (8 yönlü D-pad, A/B/X/Y, L/R, Select/Start, duraklat); Bluetooth/USB kol takılınca gizlenir.
+- Çekirdekler uygulamanın içinde (FCEUmm, Snes9x, Gambatte, mGBA, Genesis Plus GX, Beetle PCE Fast, PCSX ReARMed): internet gerekmez.
+- Keskin piksel / yumuşak / CRT görüntü filtreleri, hızlı kayıt, hileler, tuş atama, titreşim.
+
+---
+
+## 0.x (arşiv)
 
 [OmniPlay](https://github.com/tarikfnaf13/omniplay) masaüstü emülatörünün Android sürümü. Oyun içermez; kullanıcı kendi
 oyun dosyalarını ekler. Her şey cihazda kalır, uygulama internete veri göndermez.
